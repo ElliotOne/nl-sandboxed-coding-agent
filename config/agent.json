@@ -1,0 +1,31 @@
+{
+  "foundry": {
+    "endpoint": "https://the-modern-engineer-resource.services.ai.azure.com/",
+    "deployment": "gpt-5.1-codex-mini",
+    "auth": "key",
+    "api_key_env": "SBXA_FOUNDRY_API_KEY"
+  },
+  "budgets": {
+    "max_steps": 30,
+    "max_seconds": 600,
+    "command_timeout_seconds": 120,
+    "max_output_bytes": 16000,
+    "max_finish_attempts": 2
+  },
+  "sandbox": {
+    "image": "sbxa-sandbox:1",
+    "isolation": "container",
+    "network": "sbxa-internal",
+    "proxy_url": "http://proxy:3128",
+    "proxy_container": "sbxa-proxy",
+    "memory": "1g",
+    "cpus": 1.0,
+    "pids_limit": 256,
+    "tmpfs_size": "256m",
+    "max_file_bytes": 200000
+  },
+  "verifier": {
+    "timeout_seconds": 300
+  },
+  "runs_directory": "runs"
+}

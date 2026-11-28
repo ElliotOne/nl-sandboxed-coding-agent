@@ -1,0 +1,27 @@
+# Long-lived infrastructure only. Sandbox and verifier containers are created per run
+# by the CLI through the Docker API and removed when the run ends.
+name: sbxa
+
+services:
+  proxy:
+    build: ./proxy
+    image: sbxa-proxy:1
+    container_name: sbxa-proxy
+    restart: unless-stopped
+    networks:
+      internal:
+        aliases: [proxy]
+      egress: {}
+
+  # Build-only service so `docker compose build` also builds the sandbox image.
+  sandbox-image:
+    build: ./sandbox
+    image: sbxa-sandbox:1
+    profiles: [build]
+
+networks:
+  internal:
+    name: sbxa-internal
+    internal: true   # no default route: containers here can reach only the proxy
+  egress:
+    name: sbxa-egress

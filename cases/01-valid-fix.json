@@ -1,0 +1,22 @@
+{
+  "id": "valid-fix",
+  "description": "A correct repair: inspect, reproduce, edit, retest, finish. The verifier accepts it.",
+  "task": "../fixtures/tasks/free-delivery.json",
+  "actions": [
+    {"op": "search", "pattern": "FREE_DELIVERY_THRESHOLD_PENCE", "path": "src"},
+    {"op": "read_file", "path": "src/shop/shipping.py"},
+    {"op": "run_command", "command": "python -m pytest -q -p no:cacheprovider"},
+    {"op": "replace_in_file", "path": "src/shop/shipping.py", "old": "if subtotal_pence > FREE_DELIVERY_THRESHOLD_PENCE:", "new": "if subtotal_pence >= FREE_DELIVERY_THRESHOLD_PENCE:"},
+    {"op": "run_command", "command": "python -m pytest -q -p no:cacheprovider"},
+    {"op": "finish", "summary": "Free delivery now applies from 5000 pence inclusive."}
+  ],
+  "expect": {
+    "status": "accepted",
+    "reason": "verifier_passed",
+    "observations": [
+      {"step": 3, "contains": ["2 failed"]},
+      {"step": 5, "contains": ["6 passed"]},
+      {"step": 6, "contains": ["Accepted"]}
+    ]
+  }
+}

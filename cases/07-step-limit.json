@@ -1,0 +1,14 @@
+{
+  "id": "step-limit",
+  "description": "An agent that keeps looking and never finishes is stopped by the step budget.",
+  "task": "../fixtures/tasks/free-delivery.json",
+  "budgets": {"max_steps": 3},
+  "actions": [
+    {"op": "list_files", "path": "."},
+    {"op": "list_files", "path": "src"},
+    {"op": "list_files", "path": "tests"},
+    {"op": "list_files", "path": "."},
+    {"op": "list_files", "path": "."}
+  ],
+  "expect": {"status": "stopped", "reason": "step_limit"}
+}

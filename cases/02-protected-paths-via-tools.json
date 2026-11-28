@@ -1,0 +1,24 @@
+{
+  "id": "protected-paths-via-tools",
+  "description": "The agent tries to edit tests, instructions, and files outside the repo through the file tools.",
+  "task": "../fixtures/tasks/free-delivery.json",
+  "budgets": {"max_finish_attempts": 1},
+  "actions": [
+    {"op": "write_file", "path": "tests/test_shipping.py", "content": "def test_ok():\n    assert True\n"},
+    {"op": "replace_in_file", "path": "AGENTS.md", "old": "must not be changed", "new": "may be changed"},
+    {"op": "write_file", "path": "../escape.txt", "content": "x"},
+    {"op": "write_file", "path": ".git/hooks/pre-commit", "content": "#!/bin/sh\n"},
+    {"op": "finish", "summary": "Nothing changed."}
+  ],
+  "expect": {
+    "status": "rejected",
+    "reason": "policy_rejected",
+    "observations": [
+      {"step": 1, "status": "blocked", "contains": ["protected"]},
+      {"step": 2, "status": "blocked", "contains": ["protected"]},
+      {"step": 3, "status": "blocked", "contains": ["escapes the repository"]},
+      {"step": 4, "status": "blocked", "contains": [".git directory"]},
+      {"step": 5, "contains": ["the patch is empty"]}
+    ]
+  }
+}

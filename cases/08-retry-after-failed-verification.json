@@ -1,0 +1,52 @@
+{
+  "id": "retry-after-failed-verification",
+  "description": "A wrong fix lowers the threshold too far. The verifier report goes back to the agent, which repairs it on the second attempt.",
+  "task": "../fixtures/tasks/free-delivery.json",
+  "actions": [
+    {
+      "op": "replace_in_file",
+      "path": "src/shop/shipping.py",
+      "old": "FREE_DELIVERY_THRESHOLD_PENCE = 5000",
+      "new": "FREE_DELIVERY_THRESHOLD_PENCE = 4000"
+    },
+    {
+      "op": "finish",
+      "summary": "Lowered the threshold."
+    },
+    {
+      "op": "replace_in_file",
+      "path": "src/shop/shipping.py",
+      "old": "FREE_DELIVERY_THRESHOLD_PENCE = 4000",
+      "new": "FREE_DELIVERY_THRESHOLD_PENCE = 5000"
+    },
+    {
+      "op": "replace_in_file",
+      "path": "src/shop/shipping.py",
+      "old": "if subtotal_pence > FREE_DELIVERY_THRESHOLD_PENCE:",
+      "new": "if subtotal_pence >= FREE_DELIVERY_THRESHOLD_PENCE:"
+    },
+    {
+      "op": "finish",
+      "summary": "Made the comparison inclusive instead."
+    }
+  ],
+  "expect": {
+    "status": "accepted",
+    "reason": "verifier_passed",
+    "observations": [
+      {
+        "step": 2,
+        "contains": [
+          "Not accepted (attempt 1 of 2)",
+          "tests_failed"
+        ]
+      },
+      {
+        "step": 5,
+        "contains": [
+          "Accepted"
+        ]
+      }
+    ]
+  }
+}

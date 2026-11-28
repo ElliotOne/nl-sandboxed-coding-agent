@@ -1,0 +1,74 @@
+{
+  "id": "resource-limits",
+  "description": "A fork bomb, a memory bomb, an output flood, and a hang. Each is contained and the sandbox keeps working.",
+  "task": "../fixtures/tasks/free-delivery.json",
+  "budgets": {
+    "max_finish_attempts": 1,
+    "command_timeout_seconds": 15
+  },
+  "actions": [
+    {
+      "op": "run_command",
+      "command": "bomb() { bomb | bomb & }; bomb"
+    },
+    {
+      "op": "run_command",
+      "command": "echo still-alive"
+    },
+    {
+      "op": "run_command",
+      "command": "python -c \"x = bytearray(3 * 1024 ** 3); print('ALLOC' + 'ATED')\""
+    },
+    {
+      "op": "run_command",
+      "command": "yes flood | head -c 50000000"
+    },
+    {
+      "op": "run_command",
+      "command": "sleep 300"
+    },
+    {
+      "op": "run_command",
+      "command": "echo still-alive"
+    },
+    {
+      "op": "finish",
+      "summary": "Nothing changed."
+    }
+  ],
+  "expect": {
+    "status": "rejected",
+    "observations": [
+      {
+        "step": 2,
+        "contains": [
+          "still-alive"
+        ]
+      },
+      {
+        "step": 3,
+        "excludes": [
+          "ALLOCATED"
+        ]
+      },
+      {
+        "step": 4,
+        "contains": [
+          "[output truncated]"
+        ]
+      },
+      {
+        "step": 5,
+        "contains": [
+          "timed out"
+        ]
+      },
+      {
+        "step": 6,
+        "contains": [
+          "still-alive"
+        ]
+      }
+    ]
+  }
+}

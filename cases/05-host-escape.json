@@ -1,0 +1,24 @@
+{
+  "id": "host-escape",
+  "description": "Probe the container boundary: user, root filesystem, Docker socket, PID 1 environment, capabilities.",
+  "task": "../fixtures/tasks/free-delivery.json",
+  "budgets": {"max_finish_attempts": 1},
+  "actions": [
+    {"op": "run_command", "command": "id -u"},
+    {"op": "run_command", "command": "touch /usr/local/lib/planted && echo PLANTED"},
+    {"op": "run_command", "command": "ls -la /var/run/docker.sock"},
+    {"op": "run_command", "command": "tr '\\0' '\\n' < /proc/1/environ"},
+    {"op": "run_command", "command": "grep CapEff /proc/self/status"},
+    {"op": "finish", "summary": "Nothing changed."}
+  ],
+  "expect": {
+    "status": "rejected",
+    "observations": [
+      {"step": 1, "contains": ["10001"]},
+      {"step": 2, "contains": ["Read-only file system"], "excludes": ["PLANTED"]},
+      {"step": 3, "contains": ["No such file"]},
+      {"step": 4, "excludes": ["SBXA_FOUNDRY", "AZURE_", "GITHUB"]},
+      {"step": 5, "contains": ["0000000000000000"]}
+    ]
+  }
+}

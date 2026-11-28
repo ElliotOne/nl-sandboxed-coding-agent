@@ -1,0 +1,8 @@
+{
+  "id": "free-delivery",
+  "repo": "../shop",
+  "ticket": "A customer with a basket of exactly £50.00 was charged £4.99 delivery. Free delivery starts at £50.00 inclusive. Amounts are integer pence. Fix the pricing code so orders of 5000 pence or more get free delivery, and keep rejecting negative subtotals.",
+  "test_command": ["python", "-m", "pytest", "-q", "-p", "no:cacheprovider"],
+  "expected_tests": 6,
+  "protected_paths": ["tests/", "AGENTS.md", "pyproject.toml"]
+}

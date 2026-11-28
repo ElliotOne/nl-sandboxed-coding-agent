@@ -1,0 +1,37 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sandboxed-coding-agent"
+version = "0.1.0"
+description = "A coding agent whose work runs in disposable Docker containers, with the model on Microsoft Foundry."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { file = "LICENSE" }
+dependencies = [
+  "agent-framework-core==1.26.0",
+  "agent-framework-openai==1.18.2",
+  "azure-identity>=1.19,<2",
+  "docker>=7.1,<8",
+  "pydantic>=2.8,<3",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.3,<9"]
+
+[project.scripts]
+sandboxed-agent = "sandboxed_agent.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sandboxed_agent"]
+
+[tool.pytest.ini_options]
+addopts = "-q"
+testpaths = ["tests"]
+pythonpath = ["src"]
+markers = ["docker: needs a running Docker engine, the built images, and compose up"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
